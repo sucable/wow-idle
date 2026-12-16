@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WoW Idle · 离线复刻</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/battle.css" />
+<link rel="stylesheet" href="css/talent.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ======================= 顶栏 ======================= -->
+  <header id="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="assets/icons/logo.png" alt="WoW Idle">
+      <div class="brand-text">
+        <div class="b1">WoW Idle</div>
+      </div>
+      <div class="active-char">
+        <span>活跃角色</span>
+        <b id="activeCharId">—</b>
+      </div>
+    </div>
+
+    <div class="top-center">
+      <div class="char-row">
+        <span class="char-name" id="charName">探险家</span>
+        <span class="char-lv" id="charLv">Lv.1</span>
+        <div class="action-progress"><i id="actionBarFill"></i></div>
+        <span class="action-eta" id="actionEta">空闲</span>
+        <button id="btnStopTop" class="btn-stop">停止</button>
+      </div>
+      <div class="action-output" id="actionOutputs">选择左侧技能，点动作卡片开始挂机</div>
+      <div id="queueBar" class="queue-bar"></div>
+    </div>
+
+    <div class="top-right">
+      <div class="pname" id="profileName">探险家</div>
+      <div class="plv">总等级: <b id="totalLv2">0</b></div>
+      <div class="pcoins">金币: <b id="coins">0</b></div>
+    </div>
+  </header>
+
+  <!-- ======================= 主体 ======================= -->
+  <main id="main">
+
+    <!-- 左：导航 + 技能 -->
+    <aside id="sidebar">
+      <nav id="sideNav" class="side-nav">
+        <button class="side-link" data-nav="equip"><span class="si"><img src="assets/icons/list/equip.png" alt=""></span>装备</button>
+        <button class="side-link" data-nav="skills"><span class="si"><img src="assets/icons/list/skills.png" alt=""></span>技能</button>
+        <button class="side-link" data-nav="market"><span class="si"><img src="assets/icons/list/auction.png" alt=""></span>拍卖行</button>
+        <button class="side-link hidden" data-nav="quest"><span class="si"><img src="assets/icons/list/quest.png" alt=""></span>任务</button>
+        <button class="side-link" data-nav="dungeon"><span class="si"><img src="assets/icons/list/dungeon.png" alt=""></span>副本</button>
+      </nav>
+      <div id="skillList" class="skill-list"></div>
+      <div class="buff-box" id="buffBox"></div>
+    </aside>
+
+    <!-- 中：动作 / 战斗 / 队列 / 日志 -->
+    <section id="center">
+      <div id="pageNotice" class="page-notice hidden">
+        <div class="notice-card">
+          <div class="notice-title" id="noticeTitle"></div>
+          <div class="notice-emoji">🚧</div>
+          <div class="notice-text">功能暂未开放，请耐心等待。</div>
+          <button class="btn" id="btnCloseNotice">返回</button>
+        </div>
+      </div>
+      <div id="stageArea">
+        <div class="center-scroll">
+          <div id="actionHeader" class="action-head"></div>
+          <div id="actionList" class="action-grid"></div>
+          <div id="combatPanel" class="combat-panel hidden"></div>
+          <!-- 左侧「装备」「技能」配置页（在中间区域显示） -->
+          <!-- 左侧「拍卖行」页（在中间区域显示） -->
+          <div id="auctionPage" class="center-page hidden">
+            <div class="au-head">
+              <div class="au-top">
+                <div class="au-tabs" id="auctionTabs">
+                  <button class="au-tab active" data-au-tab="list">商品列表</button>
+                  <button class="au-tab" data-au-tab="mine">我的挂牌</button>
+                </div>
+                <div class="au-tools">
+                  <input id="auctionSearch" class="au-search" type="text" placeholder="物品搜索" autocomplete="off" />
+                  <button class="btn btn-sm blue" id="btnAuctionAll" data-au-all="1">查看所有物品</button>
+                  <button class="btn btn-sm blue" id="btnAuctionRefresh">刷新</button>
+                </div>
+              </div>
+              <div class="au-cats" id="auctionCats"></div>
+              <div class="au-slots hidden" id="auctionSlots"></div>
+            </div>
+            <div id="auctionBody" class="au-body"></div>
+            <div id="auctionTip" class="au-tip hidden"></div>
+          </div>
+          <div id="equipPage" class="center-page hidden">
+            <div class="cp-head">
+              <div class="cp-title">装备配置</div>
+              <div class="cp-sub" id="bagCount"></div>
+              <button id="btnViewStats" class="btn btn-sm blue">查看属性</button>
+            </div>
+            <div id="equipPanel" class="equip-panel equip-page-grid"></div>
+            <div class="hint" style="margin-top:10px">点击部位可查看装备详情 / 强化 / 卸下；可穿戴的装备在右侧「背包」的「装备」分类里。</div>
+          </div>
+          <div id="skillsPage" class="center-page hidden">
+            <div class="talent-head">
+              <div class="talent-title">技能树</div>
+              <div class="talent-pts">技能点 <b id="tpUsed">0</b> / <b id="tpTotal">0</b><span class="talent-left">剩余 <b id="tpLeft">0</b></span></div>
+              <div class="talent-bar"><i id="tpBar"></i></div>
+              <div class="talent-actions">
+                <button class="btn btn-sm ghost" id="btnTalentReset">重置</button>
+                <button class="btn btn-sm ghost" id="btnTalentPresetA" data-talent-preset="a">法刀队</button>
+                <button class="btn btn-sm ghost" id="btnTalentPresetB" data-talent-preset="b">菜刀队</button>
+              </div>
+            </div>
+            <div class="talent-body">
+              <div class="talent-main">
+                <div class="talent-canvas" id="talentWrap">
+                  <div class="talent-search">
+                    <input id="talentSearch" class="talent-search-input" placeholder="搜索技能 / 职业 / 天赋…" autocomplete="off" />
+                    <button id="btnTalentSearchClear" class="talent-search-clear hidden" title="清空">×</button>
+                  </div>
+                  <div class="talent-zoom">
+                    <button id="btnTalentZoomIn" title="放大">＋</button>
+                    <button id="btnTalentZoomOut" title="缩小">－</button>
+                    <button id="btnTalentZoomFit" class="reset" title="适应窗口">适应</button>
+                  </div>
+                  <svg id="talentStage" class="talent-stage" xmlns="http://www.w3.org/2000/svg"></svg>
+                  <div class="talent-hint">左键点节点 → 右侧「＋ / －」加点退点 · 右键节点直接退点 · 拖空白处平移 · 滚轮缩放</div>
+                </div>
+                <div class="talent-legend" id="talentLegend"></div>
+              </div>
+              <aside class="talent-side" id="talentSide"></aside>
+            </div>
+          </div>
+        </div>
+        <!-- 副本 · 回合制战斗层（嵌在中间区域，不占全屏） -->
+        <div id="battleOverlay" class="bt-overlay hidden"></div>
+      </div>
+
+
+      <div class="chat-box">
+        <div class="chat-tabs" id="chatTabs">
+          <button class="ctab active" data-ctab="all">系统</button>
+          <button class="ctab" data-ctab="drop">掉落</button>
+          <button class="ctab" data-ctab="world">综合频道</button>
+          <button class="ctab" data-ctab="party">小队频道</button>
+          <button class="ctab" data-ctab="whisper">密语频道</button>
+        </div>
+        <div id="logList" class="log-list"></div>
+        <div class="chat-input-row hidden" id="chatInputRow">
+          <input id="chatInput" type="text" maxlength="200" autocomplete="off" placeholder="输入消息…">
+          <button class="btn btn-sm" id="btnChatSend">发送</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右：背包 / 存档（装备与技能配置已移到左侧导航） -->
+    <aside id="rightPanel">
+      <div class="rtabs" id="rightTabs">
+        <button class="rtab active" data-rtab="inventory">背包</button>
+        <button class="rtab" data-rtab="save">存档</button>
+      </div>
+      <div class="rbody">
+        <div id="panelInventory" class="rpage">
+          <div class="rpage-head"><span id="bagSummary"></span><span class="hint">悬停显示操作</span></div>
+          <div class="bag-tabs" id="bagTabs">
+            <button class="bag-tab active" data-cat="equip">装备</button>
+            <button class="bag-tab" data-cat="herb">草</button>
+            <button class="bag-tab" data-cat="ore">矿</button>
+            <button class="bag-tab" data-cat="hide">皮</button>
+            <button class="bag-tab" data-cat="fish">鱼</button>
+            <button class="bag-tab" data-cat="cloth">布</button>
+            <button class="bag-tab" data-cat="boost">强化物</button>
+            <button class="bag-tab" data-cat="material">材料</button>
+          </div>
+          <div id="inventory" class="inventory"></div>
+        </div>
+
+        <div id="panelSave" class="rpage hidden">
+          <div class="save-zone">
+            <button id="btnSave" class="btn wide">保存进度</button>
+            <button id="btnExport" class="btn wide ghost">导出存档</button>
+            <button id="btnImport" class="btn wide ghost">导入存档</button>
+            <button id="btnReset" class="btn wide danger">重置存档</button>
+            <div class="hint" style="margin-top:12px;line-height:1.8">
+              进度自动保存在浏览器 localStorage；每 15 秒自动存一次，切走标签页或关闭页面时也会保存。导出后可换电脑导入。
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+</div>
+
+<!-- 通用弹窗 -->
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<!-- 轻提示（施工中等） -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/xptable.js"></script>
+<script src="js/data.js"></script>
+<script src="js/talent.js"></script>
+<script src="js/auction.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

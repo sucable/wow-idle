@@ -1,0 +1,260 @@
+/* =========================================================================
+ * 副本 · 回合制战斗界面（素材：assets/battle/）
+ * 配色：深铁灰 #2b2b33 / 黑石 #1a1a20 / 古金 #c8a24a / 亮金 #f0c860 / 银白 #d9dde3
+ * ========================================================================= */
+
+/* ---------- 副本列表（中间面板） ---------- */
+.dungeon-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.dungeon-title { font-size: 16px; color: var(--gold, #f0c860); letter-spacing: 1px; }
+.dungeon-tip { font-size: 11.5px; color: var(--muted, #8a8f98); }
+.dungeon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.dungeon-card {
+  display: flex; flex-direction: column; overflow: hidden; cursor: pointer;
+  background: #1a1a20; border: 2px solid #3a3630; border-radius: 10px;
+  transition: border-color .15s, transform .12s, box-shadow .15s;
+}
+.dungeon-card:hover { border-color: #c8a24a; transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0, 0, 0, .45); }
+.dg-cover { position: relative; width: 100%; aspect-ratio: 4 / 3; background-size: cover; background-position: center; background-color: #0d1018; }
+.dg-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(26, 26, 32, .9), rgba(26, 26, 32, 0) 55%); }
+.dg-count {
+  position: absolute; right: 8px; bottom: 6px; z-index: 1; font-size: 11px; font-weight: 700;
+  color: #f0c860; text-shadow: 1px 1px 0 #1a1005;
+}
+.dg-body { padding: 9px 11px 11px; display: flex; flex-direction: column; gap: 6px; }
+.dg-name { font-size: 15px; color: #f0c860; letter-spacing: 1px; text-shadow: 1px 1px 0 #1a1005; }
+.dg-desc { font-size: 11.5px; line-height: 1.6; color: #b9bec7; min-height: 36px; }
+.dg-foot { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: #8a8f98; }
+
+/* ---------- 战斗覆盖层（嵌在中间「副本」红框区域内） ---------- */
+.bt-overlay {
+  position: absolute; inset: 0; z-index: 40; border-radius: 8px;
+  display: flex; flex-direction: column;
+  color: #f0c860; font-weight: 700; overflow: hidden; user-select: none;
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+}
+.bt-overlay.hidden { display: none; }
+
+.bt-bg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: brightness(.62) saturate(1.05); }
+.bt-bg::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0) 28%, rgba(10, 8, 6, .8) 100%);
+}
+
+/* 顶栏 */
+.bt-top { position: relative; z-index: 60; display: flex; align-items: center; justify-content: space-between; padding: 10px 20px 2px; }
+.bt-title { display: flex; align-items: baseline; gap: 14px; }
+.bt-dname { font-size: 21px; letter-spacing: 2px; text-shadow: 2px 2px 0 #1a1005, 0 0 8px #1a1005; }
+.bt-wave { font-size: 11.5px; color: #d9dde3; text-shadow: 1px 1px 0 #1a1005; }
+.bt-leave {
+  padding: 5px 13px; border: 2px solid #c8a24a; border-radius: 6px;
+  background: rgba(26, 26, 32, .88); color: #f0c860; font-weight: 700; font-size: 11.5px;
+  cursor: pointer; transition: background .12s, filter .12s;
+}
+.bt-leave:hover { background: #3a2c14; filter: brightness(1.15); }
+
+/* 战场 */
+.bt-stage { position: relative; z-index: 20; flex: 1 1 auto; min-height: 0; }
+.bt-unit {
+  position: absolute; top: 50%; transform: translateY(-52%);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  width: min(288px, 28.8vw);
+}
+.bt-hero { left: 7%; }
+.bt-monster { right: 7%; }
+
+.bt-plate { display: flex; align-items: center; gap: 8px; width: 100%; }
+.bt-portrait {
+  position: relative; width: 69px; height: 69px; flex: 0 0 69px;
+  background: url(../assets/battle/ui_portrait_frame.png) center / 172% no-repeat;
+}
+.bt-portrait::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 45px; height: 45px;
+  margin: -22.5px 0 0 -22.5px; border-radius: 50%; background: #111;
+}
+.bt-face {
+  position: absolute; left: 50%; top: 50%; width: 45px; height: 45px;
+  margin: -22.5px 0 0 -22.5px; border-radius: 50%;
+  background-color: #111; background-size: 200% auto; background-repeat: no-repeat;
+  background-position: 50% 8%;
+}
+/* 冒险者立绘是「人物+法杖」的宽图，头像单独放大取头部区域 */
+.bt-face.bt-face-hero { background-size: 440% auto; background-position: 57% 33%; }
+.bt-info { flex: 1 1 auto; min-width: 0; }
+.bt-name {
+  display: flex; justify-content: space-between; gap: 6px; align-items: baseline;
+  font-size: 11.5px; line-height: 15px; white-space: nowrap;
+  text-shadow: 1px 1px 0 #1a1005, 0 0 4px #1a1005;
+}
+.bt-name .bt-nm { overflow: hidden; text-overflow: ellipsis; }
+.bt-hpn { color: #d9dde3; font-size: 10.5px; }
+
+.bt-hpbar {
+  position: relative; width: 100%; aspect-ratio: 459 / 164; margin-top: 2px;
+  background: url(../assets/battle/ui_healthbar_frame.png) 50% 49.4% / 111.55% 312.2% no-repeat;
+}
+.bt-hpbar::before {
+  content: ''; position: absolute; left: 5.3%; top: 33.6%; width: 89.4%; height: 32.4%;
+  background: rgba(0, 0, 0, .55); border-radius: 2px;
+}
+.bt-hpfill {
+  position: absolute; left: 5.3%; top: 33.6%; width: 89.4%; height: 32.4%;
+  background: url(../assets/battle/ui_healthbar_fill.png) left center / 100% 100% no-repeat;
+  transition: width .25s linear; border-radius: 2px;
+}
+
+.bt-sprite-wrap { position: relative; width: 100%; display: flex; justify-content: center; }
+.bt-sprite {
+  display: block; width: min(256px, 24.8vw); aspect-ratio: 1 / 1; object-fit: contain;
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .65));
+  transition: opacity .6s ease, filter .6s ease;
+  will-change: transform, opacity, filter;
+}
+
+/* 攻击前冲（0-120ms 出，120-260ms 回） */
+.bt-hero.lunge .bt-sprite { animation: btLungeRight .42s ease-in-out; }
+.bt-monster.lunge .bt-sprite { animation: btLungeLeft .42s ease-in-out; }
+@keyframes btLungeRight {
+  0% { transform: translateX(0) scale(1); }
+  28% { transform: translateX(40px) scale(1.04); }
+  62% { transform: translateX(0) scale(1); }
+  100% { transform: translateX(0) scale(1); }
+}
+@keyframes btLungeLeft {
+  0% { transform: translateX(0) scale(1); }
+  28% { transform: translateX(-40px) scale(1.04); }
+  62% { transform: translateX(0) scale(1); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+/* 承伤：闪红 0-80ms + 水平抖动 0-200ms */
+.bt-unit.hit .bt-sprite { animation: btShake .2s linear, btFlash .08s linear; }
+@keyframes btShake {
+  0% { transform: translateX(0); } 15% { transform: translateX(6px); }
+  35% { transform: translateX(-5px); } 55% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); } 100% { transform: translateX(0); }
+}
+@keyframes btFlash {
+  0% { filter: brightness(1.5) sepia(1) saturate(14) hue-rotate(-28deg); }
+  100% { filter: brightness(1) sepia(0) saturate(1) hue-rotate(0deg); }
+}
+
+/* 死亡：灰度 + 淡出 600ms */
+.bt-unit.dead .bt-sprite { filter: grayscale(.8) brightness(.7); opacity: 0; }
+
+/* 特效层（additive） */
+.bt-fx {
+  position: absolute; width: 256px; height: 256px; margin: -128px 0 0 -128px;
+  z-index: 40; pointer-events: none; opacity: 0;
+  mix-blend-mode: screen; mix-blend-mode: plus-lighter;
+}
+.bt-fx img { width: 100%; height: 100%; display: block; }
+.bt-fx.flip img { transform: scaleX(-1); }
+.bt-fx[data-fx="attack"].play { animation: btFxAttack .22s ease-out forwards; }
+.bt-fx[data-fx="damage"].play { animation: btFxDamage .26s ease-out forwards; }
+@keyframes btFxAttack { 0% { transform: scale(.85); opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }
+@keyframes btFxDamage { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(1.1); opacity: 0; } }
+
+/* 伤害数字层（图集 64x80 每格） */
+.bt-nums { position: absolute; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; }
+.bt-num {
+  position: absolute; display: flex; align-items: center;
+  animation: btNumFloat .6s ease-out forwards;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .85));
+  will-change: transform, opacity;
+}
+.bt-num span { display: block; background-repeat: no-repeat; margin-right: -4px; }
+.bt-num.crit { animation: btNumFloat .6s ease-out forwards, btNumWobble .14s ease-in-out infinite alternate; }
+@keyframes btNumFloat {
+  0% { transform: translate(-50%, 0) scale(.8); opacity: 1; }
+  18% { transform: translate(-50%, -12px) scale(1.08); opacity: 1; }
+  100% { transform: translate(-50%, -70px) scale(1); opacity: 0; }
+}
+@keyframes btNumWobble { 0% { margin-left: -3px; } 100% { margin-left: 3px; } }
+
+/* 底部操作栏（9-slice） */
+.bt-bottom { position: relative; z-index: 30; display: flex; justify-content: center; padding: 0 16px 16px; }
+.bt-panel {
+  position: relative; box-sizing: border-box;
+  width: min(800px, 92vw); min-height: 134px;
+  border: 32px solid transparent;
+  border-image: url(../assets/battle/ui_panel_bg.png) 176 137 177 137 fill / 32px 19px 32px 19px stretch;
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  padding: 0 4px;
+}
+.bt-skills { display: flex; align-items: center; gap: 11px; }
+.bt-skill {
+  position: relative; width: 80px; height: 80px; padding: 16px; box-sizing: border-box;
+  border: none; outline: none; cursor: pointer;
+  background: url(../assets/battle/ui_skill_button.png) center / 154% 154% no-repeat;
+  color: #f0c860; font-family: inherit; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  text-shadow: 1px 1px 0 #1a1005; transition: filter .12s;
+}
+.bt-skill:hover:not(:disabled) { filter: brightness(1.25) saturate(1.2); }
+.bt-skill:active:not(:disabled) { filter: brightness(1.05); }
+.bt-skill:disabled { filter: brightness(.55) saturate(.35); cursor: default; }
+.bt-sk-name { font-size: 12px; line-height: 1; white-space: nowrap; }
+.bt-skill.cooling .bt-sk-name { color: #ff8a75; }
+.bt-side { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 150px; max-width: 224px; }
+.bt-turn { font-size: 11px; color: #d9dde3; text-shadow: 1px 1px 0 #1a1005; }
+.bt-msg { font-size: 10.5px; line-height: 1.5; color: #f0c860; text-shadow: 1px 1px 0 #1a1005; min-height: 16px; }
+
+/* 结算面板 */
+.bt-result {
+  position: absolute; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center;
+  background: rgba(10, 8, 6, .72);
+}
+.bt-result.hidden { display: none; }
+.bt-result-card {
+  min-width: 360px; max-width: 90vw; padding: 28px 38px;
+  background: #1a1a20; border: 3px solid #c8a24a; border-radius: 10px;
+  text-align: center; box-shadow: 0 12px 50px rgba(0, 0, 0, .8);
+}
+.bt-result-title { font-size: 30px; letter-spacing: 3px; margin-bottom: 10px; text-shadow: 2px 2px 0 #1a1005; }
+.bt-result-title.fail { color: #ff7a6a; }
+.bt-result-text { color: #d9dde3; font-size: 13.5px; line-height: 1.9; margin-bottom: 18px; font-weight: 400; }
+.bt-result-btns { display: flex; gap: 14px; justify-content: center; }
+.bt-result-btns button {
+  padding: 10px 26px; border: 2px solid #c8a24a; border-radius: 6px;
+  background: #2b2b33; color: #f0c860; font-family: inherit; font-weight: 700; font-size: 14px;
+  cursor: pointer; transition: filter .12s, background .12s;
+}
+.bt-result-btns button:hover { background: #3a2c14; filter: brightness(1.15); }
+
+@media (max-height: 660px) {
+  .bt-top { padding-top: 6px; }
+  .bt-panel { min-height: 112px; border-width: 26px 19px; }
+  .bt-skill { width: 68px; height: 68px; padding: 12px; }
+  .bt-sk-name { font-size: 11px; }
+  .bt-portrait { width: 56px; height: 56px; flex-basis: 56px; }
+  .bt-portrait::before, .bt-face { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
+}
+
+/* ---------- 嵌入式尺寸（战斗只占中间面板，而非全屏） ---------- */
+.bt-overlay .bt-top { padding: 8px 14px 2px; }
+.bt-overlay .bt-dname { font-size: 18px; letter-spacing: 1px; }
+.bt-overlay .bt-wave { font-size: 11px; }
+.bt-overlay .bt-leave { padding: 4px 11px; font-size: 11px; }
+.bt-overlay .bt-unit { width: clamp(150px, 27vh, 240px); transform: translateY(-54%); }
+/* 双方距离缩短到原来的 80%：偏移量 = 0.8×原偏移 + 10% − 0.2×单位宽度 */
+.bt-overlay .bt-hero { left: calc(14.8% - clamp(30px, 5.4vh, 48px)); }
+.bt-overlay .bt-monster { right: calc(14.8% - clamp(30px, 5.4vh, 48px)); }
+.bt-overlay .bt-portrait { width: 50px; height: 50px; flex-basis: 50px; }
+.bt-overlay .bt-portrait::before,
+.bt-overlay .bt-face { width: 33px; height: 33px; margin: -16.5px 0 0 -16.5px; }
+.bt-overlay .bt-name { font-size: 11px; line-height: 14px; }
+.bt-overlay .bt-hpn { font-size: 10px; }
+.bt-overlay .bt-sprite { width: clamp(92px, 18vh, 180px); }
+.bt-overlay .bt-fx { width: 200px; height: 200px; margin: -100px 0 0 -100px; }
+.bt-overlay .bt-bottom { padding: 0 10px 8px; }
+.bt-overlay .bt-panel { width: min(700px, 96%); min-height: 100px; border-width: 24px 18px; gap: 10px; }
+.bt-overlay .bt-skills { gap: 9px; }
+.bt-overlay .bt-skill { width: 64px; height: 64px; padding: 10px; }
+.bt-overlay .bt-sk-name { font-size: 10.5px; }
+.bt-overlay .bt-side { min-width: 120px; max-width: 190px; gap: 3px; }
+.bt-overlay .bt-turn { font-size: 10px; }
+.bt-overlay .bt-msg { font-size: 10px; line-height: 1.4; min-height: 14px; }
+.bt-overlay .bt-result-card { min-width: 280px; padding: 18px 26px; }
+.bt-overlay .bt-result-title { font-size: 22px; }
+.bt-overlay .bt-result-text { font-size: 12px; margin-bottom: 12px; }
+.bt-overlay .bt-result-btns button { padding: 7px 18px; font-size: 12px; }

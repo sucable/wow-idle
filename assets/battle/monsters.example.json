@@ -1,0 +1,11 @@
+{
+  "defaultSprite": "monster_common.png",
+  "monsters": [
+    { "id": "kobold",    "name": "狗头人矿工",   "sprite": "monster_common.png", "hp": 120, "atk": 18 },
+    { "id": "gnoll",     "name": "豺狼人掠夺者", "sprite": "monster_common.png", "hp": 180, "atk": 24 },
+    { "id": "murloc",    "name": "鱼人潮汐猎人", "sprite": "monster_common.png", "hp": 150, "atk": 21 },
+    { "id": "skeleton",  "name": "亡灵骷髅兵",   "sprite": "monster_common.png", "hp": 200, "atk": 27 },
+    { "id": "troll",     "name": "森林巨魔狂徒", "sprite": "monster_common.png", "hp": 260, "atk": 31 },
+    { "id": "elemental", "name": "石元素守卫",   "sprite": "monster_common.png", "hp": 340, "atk": 35 }
+  ]
+}

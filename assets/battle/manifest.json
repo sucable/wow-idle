@@ -1,0 +1,236 @@
+{
+  "version": "1.0",
+  "project": "魔兽世界风格回合制战斗 UI 素材包",
+  "spec": {
+    "base_size": 512,
+    "format": "PNG",
+    "color_mode": "RGBA",
+    "alpha": true,
+    "watermark": false,
+    "animation_frames": false,
+    "blend_vfx": "additive / lighter",
+    "note_optimized": "2026-12-15 贴图重构：按显示尺寸 2 倍降采样并 128/192 色量化压缩，体积约 2.0MB→136KB"
+  },
+  "note": "角色与特效为静态贴图，攻击与承伤表现由开发端用位移/缩放/闪色/特效叠加实现，无需序列帧动画。怪物统一使用 monster_common.png，通过配置中的 name 字段区分。",
+  "assets": [
+    {
+      "key": "hero",
+      "file": "hero.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "character",
+      "alpha": true,
+      "source": "image-generation",
+      "description": "冒险者立绘：紫金法袍女法师手持蓝色法杖（透明背景，rMBG/u2netp 抠图后重采样）",
+      "content_box": [
+        5,
+        71,
+        251,
+        241
+      ],
+      "blend": "normal"
+    },
+    {
+      "key": "monster_common",
+      "file": "monster_common.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "character",
+      "alpha": true,
+      "source": "image-generation",
+      "description": "通用怪物立绘：所有怪物共用，靠 name 字段区分",
+      "content_box": [
+        18,
+        19,
+        490,
+        486
+      ],
+      "blend": "normal"
+    },
+    {
+      "key": "fx_attack",
+      "file": "fx_attack.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "vfx",
+      "alpha": true,
+      "source": "image-generation",
+      "description": "攻击特效：金色弧形斩击，叠加混合",
+      "content_box": [
+        6,
+        92,
+        494,
+        434
+      ],
+      "blend": "additive"
+    },
+    {
+      "key": "fx_damage",
+      "file": "fx_damage.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "vfx",
+      "alpha": true,
+      "source": "image-generation",
+      "description": "承伤特效：红橙冲击爆裂，叠加混合",
+      "content_box": [
+        38,
+        31,
+        479,
+        470
+      ],
+      "blend": "additive"
+    },
+    {
+      "key": "ui_healthbar_frame",
+      "file": "ui_healthbar_frame.png",
+      "size": [
+        256,
+        256
+      ],
+      "type": "ui",
+      "alpha": true,
+      "source": "image-generation",
+      "description": "血条外框：深色金属雕花边框+凹槽",
+      "content_box": [
+        27,
+        172,
+        486,
+        336
+      ],
+      "blend": "normal"
+    },
+    {
+      "key": "ui_portrait_frame",
+      "file": "ui_portrait_frame.png",
+      "size": [
+        192,
+        192
+      ],
+      "type": "ui",
+      "alpha": true,
+      "source": "image-generation",
+      "description": "头像框：圆形金属雕花框",
+      "content_box": [
+        112,
+        77,
+        400,
+        413
+      ],
+      "blend": "normal"
+    },
+    {
+      "key": "ui_skill_button",
+      "file": "ui_skill_button.png",
+      "size": [
+        160,
+        160
+      ],
+      "type": "ui",
+      "alpha": true,
+      "source": "image-generation",
+      "description": "技能按钮底：空方形金属按钮",
+      "content_box": [
+        90,
+        90,
+        422,
+        421
+      ],
+      "blend": "normal"
+    },
+    {
+      "key": "ui_panel_bg",
+      "file": "ui_panel_bg.png",
+      "size": [
+        384,
+        384
+      ],
+      "type": "ui",
+      "alpha": true,
+      "source": "image-generation",
+      "description": "底部操作栏面板底：空金属长条",
+      "content_box": [
+        11,
+        187,
+        502,
+        324
+      ],
+      "blend": "normal"
+    },
+    {
+      "key": "ui_damage_numbers",
+      "file": "ui_damage_numbers.png",
+      "size": [
+        640,
+        80
+      ],
+      "type": "atlas",
+      "alpha": true,
+      "source": "procedural",
+      "description": "伤害数字图集：10格横排，格宽64高80，顺序0-9，普通白金色",
+      "content_box": [
+        0,
+        0,
+        640,
+        80
+      ],
+      "blend": "normal",
+      "cell": [
+        64,
+        80
+      ],
+      "order": "0123456789"
+    },
+    {
+      "key": "ui_damage_numbers_crit",
+      "file": "ui_damage_numbers_crit.png",
+      "size": [
+        640,
+        80
+      ],
+      "type": "atlas",
+      "alpha": true,
+      "source": "procedural",
+      "description": "暴击伤害数字图集：同上规格，橙红金色",
+      "content_box": [
+        0,
+        0,
+        640,
+        80
+      ],
+      "blend": "normal",
+      "cell": [
+        64,
+        80
+      ],
+      "order": "0123456789"
+    },
+    {
+      "key": "ui_healthbar_fill",
+      "file": "ui_healthbar_fill.png",
+      "size": [
+        512,
+        64
+      ],
+      "type": "ui",
+      "alpha": true,
+      "source": "procedural",
+      "description": "血条填充：512x64，按宽度裁剪/缩放表示HP百分比",
+      "content_box": [
+        0,
+        0,
+        512,
+        64
+      ],
+      "blend": "normal"
+    }
+  ]
+}
